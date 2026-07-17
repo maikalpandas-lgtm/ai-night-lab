@@ -4,12 +4,16 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <title>Studio — NightLab</title>
+  <meta name="robots" content="noindex" />
   <link rel="stylesheet" href="/styles.css" />
   <style>
-    .studio { max-width: 900px; margin: 0 auto; padding: 28px 5vw 60px; }
-    .studio h1 { margin: 0 0 8px; font-size: 1.6rem; }
-    .studio-sub { color: var(--muted); margin: 0 0 24px; font-size: 0.95rem; }
-    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px; margin-bottom: 16px; }
+    .studio { max-width: 980px; margin: 0 auto; padding: 20px 5vw 80px; }
+    .studio h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    .studio-sub { color: var(--muted); margin: 0 0 18px; font-size: 0.92rem; }
+    .panel {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 18px; padding: 18px; margin-bottom: 14px;
+    }
     .panel h2 { margin: 0 0 12px; font-size: 1rem; }
     .row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
     .tier {
@@ -17,8 +21,8 @@
       border: 1px solid var(--border); background: rgba(0,0,0,.25);
       border-radius: 14px; padding: 12px; cursor: pointer; color: inherit;
     }
-    .tier.on { border-color: #c084fc; background: rgba(139,92,246,.2); }
-    .tier strong { display: block; margin-bottom: 4px; }
+    .tier.on { border-color: #c084fc; background: rgba(139,92,246,.22); }
+    .tier strong { display: block; margin-bottom: 4px; font-size: 0.92rem; }
     .tier small { color: var(--muted); font-size: 12px; }
     .tier .price { color: #86efac; font-weight: 800; font-size: 12px; margin-top: 6px; }
     textarea, input[type=text] {
@@ -27,125 +31,337 @@
     }
     .preview { width: 100%; max-height: 420px; border-radius: 14px; background: #000; object-fit: contain; }
     .status { font-size: 13px; color: #d8b4fe; min-height: 1.2em; margin: 8px 0; }
-    .err { color: #fca5a5; font-size: 13px; }
-    .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-    .tabs button { flex: 1; }
+    .err { color: #fca5a5; font-size: 13px; white-space: pre-wrap; }
+    .ok { color: #86efac; font-size: 13px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tabs button { flex: 1; min-width: 100px; }
     .drop {
-      border: 2px dashed rgba(255,255,255,.2); border-radius: 14px; padding: 20px; text-align: center;
+      border: 2px dashed rgba(255,255,255,.2); border-radius: 14px; padding: 22px; text-align: center;
       color: var(--muted); cursor: pointer;
     }
     .drop:hover { border-color: #a78bfa; color: #fff; }
-    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 8px; line-height: 1.45; }
+    .user-chip {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; border: 1px solid var(--border);
+      background: rgba(0,0,0,.3); font-size: 13px;
+    }
+    .user-chip .dot { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; }
+    .gate-box {
+      max-width: 440px; margin: 12vh auto; padding: 28px 24px;
+      background: rgba(18,16,28,.95); border: 1px solid var(--border);
+      border-radius: 22px; text-align: center;
+    }
+    .gate-box h1 { font-size: 1.4rem; margin: 0 0 10px; }
+    .gate-box p { color: var(--muted); font-size: 0.95rem; margin: 0 0 18px; }
+    .gallery-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+      gap: 12px;
+    }
+    .g-card {
+      border: 1px solid var(--border); border-radius: 14px; overflow: hidden;
+      background: rgba(0,0,0,.35); cursor: pointer; transition: border-color .15s;
+    }
+    .g-card:hover { border-color: #a78bfa; }
+    .g-card video, .g-card .ph {
+      width: 100%; aspect-ratio: 9/12; object-fit: cover; display: block; background: #111;
+    }
+    .g-card .ph {
+      display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 28px;
+    }
+    .g-card .meta {
+      padding: 8px 10px; font-size: 11px; color: var(--muted);
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .check {
+      display: flex; align-items: flex-start; gap: 10px; margin: 12px 0;
+      font-size: 13px; color: var(--muted); text-align: left;
+    }
+    .check input { margin-top: 3px; }
+    .subtabs { display: flex; gap: 6px; margin-bottom: 12px; }
+    .subtabs button { font-size: 13px; padding: 8px 12px; }
+    .lightbox {
+      position: fixed; inset: 0; z-index: 2000; background: rgba(0,0,0,.88);
+      display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .lightbox video { max-width: min(920px, 100%); max-height: 80vh; border-radius: 12px; }
+    .lightbox .close {
+      position: absolute; top: 16px; right: 16px;
+    }
+    .nav-studio { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+    .mod-rules {
+      font-size: 12px; color: var(--muted); border-left: 3px solid #fb7185;
+      padding: 8px 12px; margin: 10px 0 0; background: rgba(251,113,133,.08); border-radius: 0 10px 10px 0;
+    }
   </style>
 </head>
 <body>
-  <div id="age-gate" class="age-gate" role="dialog">
+  <!-- 1) Age gate -->
+  <div id="age-gate" class="age-gate" role="dialog" aria-modal="true">
     <div class="age-card">
       <div class="age-badge">18+</div>
       <h1>Только для взрослых</h1>
-      <p>Studio NightLab — 18+. Подтверди возраст, чтобы продолжить.</p>
+      <p>NightLab — сервис 18+. Подтверди возраст, чтобы открыть галерею и создание видео.</p>
       <div class="age-actions">
         <button type="button" class="btn btn-primary" id="age-yes">Мне есть 18</button>
-        <a class="btn btn-ghost" href="/">Назад</a>
+        <a class="btn btn-ghost" href="https://ai-super-app.ru">Мне нет 18</a>
+      </div>
+      <p class="age-note">Adult-контент разрешён. Запрещены несовершеннолетние и насилие.</p>
+    </div>
+  </div>
+
+  <!-- 2) Auth gate (after age) -->
+  <div id="auth-gate" class="hidden" style="min-height:100vh;padding:24px">
+    <div class="gate-box">
+      <div class="age-badge">🔐</div>
+      <h1>Войди, чтобы продолжить</h1>
+      <p>Галерея и генерация доступны после входа (тот же аккаунт AI Super App / Telegram).</p>
+      <button type="button" class="btn btn-primary" id="btn-login" style="width:100%;margin-bottom:10px">Войти через Telegram</button>
+      <a class="btn btn-ghost" href="/" style="width:100%">← На лендинг</a>
+      <p class="hint" style="margin-top:14px">После входа вернёшься сюда автоматически.</p>
+    </div>
+  </div>
+
+  <!-- 3) App -->
+  <div id="app" class="hidden">
+    <header class="nav nav-studio">
+      <a class="logo" href="/"><span class="logo-mark">🌙</span><span class="logo-text">NightLab</span></a>
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+        <span class="user-chip" id="user-chip"><span class="dot"></span><span id="user-name">…</span></span>
+        <button type="button" class="btn btn-sm btn-ghost" id="btn-logout">Выйти</button>
+      </div>
+    </header>
+
+    <div class="studio">
+      <h1>Studio 18+</h1>
+      <p class="studio-sub">
+        Галерея готовых роликов · создание по фото-референсу и промпту.
+        Adult NSFW разрешён. Блокируются: дети / несовершеннолетние и насилие.
+      </p>
+
+      <div class="tabs">
+        <button type="button" class="btn btn-primary" id="tab-gallery" data-view="gallery">🎬 Галерея</button>
+        <button type="button" class="btn btn-ghost" id="tab-create" data-view="create">✨ Создать</button>
+      </div>
+
+      <!-- GALLERY -->
+      <div id="view-gallery">
+        <div class="subtabs">
+          <button type="button" class="btn btn-sm btn-primary" id="gal-public">Лента</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="gal-mine">Мои</button>
+          <button type="button" class="btn btn-sm btn-ghost" id="gal-refresh">Обновить</button>
+        </div>
+        <div class="status" id="gal-status">Загрузка…</div>
+        <div class="err" id="gal-err"></div>
+        <div class="gallery-grid" id="gallery-grid"></div>
+        <p class="hint hidden" id="gal-empty">Пока пусто. Создай ролик и отметь «В ленту» — он появится здесь.</p>
+      </div>
+
+      <!-- CREATE -->
+      <div id="view-create" class="hidden">
+        <div class="tabs" style="margin-bottom:12px">
+          <button type="button" class="btn btn-primary" id="tab-vid" data-mode="video">🎬 Видео (i2v)</button>
+          <button type="button" class="btn btn-ghost" id="tab-img" data-mode="image">🖼 Фото</button>
+        </div>
+
+        <div id="panel-video" class="panel">
+          <h2>Модель видео</h2>
+          <div class="row" id="vid-models"></div>
+          <h2>Референс-фото</h2>
+          <div class="drop" id="drop">Нажми или перетащи JPG/PNG (лицо / сцена)</div>
+          <input type="file" id="file" accept="image/*" class="hidden" />
+          <img id="ref-preview" class="preview hidden" alt="ref" style="margin-top:12px" />
+          <h2 style="margin-top:14px">Промпт — движение / сцена</h2>
+          <textarea id="vid-prompt" rows="4" placeholder="Опиши сцену и движение… adult-промпты можно. Пример: slow camera push-in, soft bedroom light, sensual pose, natural body motion"></textarea>
+          <label class="check">
+            <input type="checkbox" id="vid-publish" />
+            <span>Опубликовать в общую ленту (после генерации). Иначе только «Мои».</span>
+          </label>
+          <p class="mod-rules">
+            ✅ 18+ / adult NSFW — ок · ❌ дети, возраст &lt;18, teen · ❌ насилие, gore, non-con
+          </p>
+          <p class="hint">Budget = Wan 480p (дешевле). Standard = Wan 720p. fal safety иногда всё равно режет кадры.</p>
+          <button type="button" class="btn btn-primary" id="btn-vid" style="margin-top:12px;width:100%">Сгенерировать видео</button>
+        </div>
+
+        <div id="panel-image" class="panel hidden">
+          <h2>Модель фото</h2>
+          <div class="row" id="img-models"></div>
+          <h2>Промпт</h2>
+          <textarea id="img-prompt" rows="4" placeholder="Описание сцены… adult ок"></textarea>
+          <p class="mod-rules">
+            ✅ adult NSFW · ❌ minors / violence
+          </p>
+          <p class="hint">Budget Flux Schnell ~$0.003 · Standard Flux Dev чуть дороже.</p>
+          <button type="button" class="btn btn-primary" id="btn-img" style="margin-top:12px;width:100%">Сгенерировать фото</button>
+        </div>
+
+        <div class="panel">
+          <h2>Результат</h2>
+          <div class="status" id="status"></div>
+          <div class="err" id="err"></div>
+          <img id="out-img" class="preview hidden" alt="out" />
+          <video id="out-vid" class="preview hidden" controls playsinline></video>
+        </div>
       </div>
     </div>
   </div>
 
-  <div id="app" class="hidden">
-    <header class="nav">
-      <a class="logo" href="/"><span class="logo-mark">🌙</span><span class="logo-text">NightLab</span></a>
-      <a class="btn btn-sm btn-ghost" href="/">Лендинг</a>
-    </header>
-
-    <div class="studio">
-      <h1>Beta Studio</h1>
-      <p class="studio-sub">
-        Дешёвые модели по умолчанию: <strong>Flux Schnell</strong> (фото) и <strong>Wan 480p</strong> (видео).
-        API: fal.ai · биллинг на FAL_KEY сервера. Adult может фильтроваться fal safety.
-      </p>
-
-      <div class="tabs">
-        <button type="button" class="btn btn-primary" id="tab-img" data-tab="image">🖼 Фото</button>
-        <button type="button" class="btn btn-ghost" id="tab-vid" data-tab="video">🎬 Видео</button>
-      </div>
-
-      <div id="panel-image" class="panel">
-        <h2>Модель фото</h2>
-        <div class="row" id="img-models"></div>
-        <h2>Промпт</h2>
-        <textarea id="img-prompt" rows="4" placeholder="Описание сцены…"></textarea>
-        <p class="hint">Рекомендуем budget (Schnell) — ~$0.003 за картинку.</p>
-        <button type="button" class="btn btn-primary" id="btn-img" style="margin-top:12px;width:100%">Сгенерировать фото</button>
-      </div>
-
-      <div id="panel-video" class="panel hidden">
-        <h2>Модель видео</h2>
-        <div class="row" id="vid-models"></div>
-        <h2>Референс (картинка)</h2>
-        <div class="drop" id="drop">Нажми или перетащи JPG/PNG</div>
-        <input type="file" id="file" accept="image/*" class="hidden" />
-        <img id="ref-preview" class="preview hidden" alt="ref" style="margin-top:12px" />
-        <h2 style="margin-top:14px">Движение / сцена</h2>
-        <textarea id="vid-prompt" rows="3" placeholder="gentle camera push-in, soft motion…">gentle camera motion, cinematic lighting, natural movement</textarea>
-        <p class="hint">Budget = Wan 480p (дешевле). Standard = Wan 720p.</p>
-        <button type="button" class="btn btn-primary" id="btn-vid" style="margin-top:12px;width:100%">Сгенерировать видео</button>
-      </div>
-
-      <div class="panel">
-        <h2>Результат</h2>
-        <div class="status" id="status"></div>
-        <div class="err" id="err"></div>
-        <img id="out-img" class="preview hidden" alt="out" />
-        <video id="out-vid" class="preview hidden" controls playsinline></video>
-      </div>
-    </div>
+  <div id="lightbox" class="lightbox hidden">
+    <button type="button" class="btn btn-sm btn-ghost close" id="lb-close">Закрыть</button>
+    <video id="lb-video" controls playsinline autoplay></video>
   </div>
 
   <script>
 (function () {
-  const API = 'https://ai-super-app.ru';
-  const AGE_KEY = 'nightlab_age_ok_v1';
-  const gate = document.getElementById('age-gate');
-  const app = document.getElementById('app');
+  var API = 'https://ai-super-app.ru';
+  var AGE_KEY = 'nightlab_age_ok_v1';
+  var AUTH_KEY = 'nightlab_auth_v1';
+  var RETURN = 'https://night.ai-super-app.ru/studio.html';
 
-  function enter() {
-    try { localStorage.setItem(AGE_KEY, '1'); } catch (_) {}
-    gate.classList.add('hidden');
-    app.classList.remove('hidden');
+  var ageGate = document.getElementById('age-gate');
+  var authGate = document.getElementById('auth-gate');
+  var app = document.getElementById('app');
+
+  var auth = null; // { telegram_id, auth_token, first_name, ... }
+  var ageOk = false;
+  var view = 'gallery';
+  var mode = 'video';
+  var galMine = false;
+  var imgModel = 'budget';
+  var vidModel = 'budget';
+  var refDataUrl = null;
+  var models = { image: [], video: [] };
+
+  function loadAuth() {
+    try {
+      var raw = localStorage.getItem(AUTH_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || !o.telegram_id || !o.auth_token) return null;
+      return o;
+    } catch (_) { return null; }
   }
-  try { if (localStorage.getItem(AGE_KEY) === '1') enter(); } catch (_) {}
-  document.getElementById('age-yes').onclick = enter;
+  function saveAuth(o) {
+    auth = o;
+    try { localStorage.setItem(AUTH_KEY, JSON.stringify(o)); } catch (_) {}
+  }
+  function clearAuth() {
+    auth = null;
+    try { localStorage.removeItem(AUTH_KEY); } catch (_) {}
+  }
 
-  let mode = 'image';
-  let imgModel = 'budget';
-  let vidModel = 'budget';
-  let refDataUrl = null;
-  let models = { image: [], video: [] };
+  // Capture #webAuth= from Telegram login redirect
+  function consumeWebAuthHash() {
+    try {
+      var h = location.hash || '';
+      if (h.indexOf('webAuth=') < 0) return;
+      var enc = h.split('webAuth=')[1];
+      if (!enc) return;
+      var data = JSON.parse(decodeURIComponent(enc));
+      if (data && data.telegram_id && data.auth_token) {
+        saveAuth({
+          telegram_id: String(data.telegram_id),
+          auth_token: data.auth_token,
+          first_name: data.first_name || data.username || '',
+          stars_balance: data.stars_balance || 0,
+        });
+      }
+      history.replaceState(null, '', location.pathname + location.search);
+    } catch (e) { console.warn('webAuth parse', e); }
+  }
 
-  const statusEl = document.getElementById('status');
-  const errEl = document.getElementById('err');
-  const outImg = document.getElementById('out-img');
-  const outVid = document.getElementById('out-vid');
+  function headers(json) {
+    var h = { 'X-Night-Age': '18', 'X-Client': 'nightlab' };
+    if (json) h['Content-Type'] = 'application/json';
+    if (auth && auth.telegram_id && auth.auth_token) {
+      h['Authorization'] = 'Bearer ' + auth.telegram_id + ':' + auth.auth_token;
+    }
+    return h;
+  }
 
+  function showScreens() {
+    if (!ageOk) {
+      ageGate.classList.remove('hidden');
+      authGate.classList.add('hidden');
+      app.classList.add('hidden');
+      return;
+    }
+    ageGate.classList.add('hidden');
+    if (!auth) {
+      authGate.classList.remove('hidden');
+      app.classList.add('hidden');
+      return;
+    }
+    authGate.classList.add('hidden');
+    app.classList.remove('hidden');
+    document.getElementById('user-name').textContent =
+      (auth.first_name || 'User') + (auth.stars_balance != null ? ' · ⭐ ' + auth.stars_balance : '');
+  }
+
+  function enterAge() {
+    ageOk = true;
+    try { localStorage.setItem(AGE_KEY, '1'); } catch (_) {}
+    showScreens();
+    if (auth) bootApp();
+  }
+
+  document.getElementById('age-yes').onclick = enterAge;
+  document.getElementById('btn-login').onclick = function () {
+    var url = API + '/web-login?lang=ru&return_url=' + encodeURIComponent(RETURN);
+    location.href = url;
+  };
+  document.getElementById('btn-logout').onclick = function () {
+    clearAuth();
+    showScreens();
+  };
+
+  // init age + auth from storage / hash
+  consumeWebAuthHash();
+  try { if (localStorage.getItem(AGE_KEY) === '1') ageOk = true; } catch (_) {}
+  auth = loadAuth();
+  showScreens();
+
+  // --- views ---
+  function setView(v) {
+    view = v;
+    document.getElementById('view-gallery').classList.toggle('hidden', v !== 'gallery');
+    document.getElementById('view-create').classList.toggle('hidden', v !== 'create');
+    document.getElementById('tab-gallery').className = 'btn ' + (v === 'gallery' ? 'btn-primary' : 'btn-ghost');
+    document.getElementById('tab-create').className = 'btn ' + (v === 'create' ? 'btn-primary' : 'btn-ghost');
+    if (v === 'gallery') loadGallery();
+  }
+  document.getElementById('tab-gallery').onclick = function () { setView('gallery'); };
+  document.getElementById('tab-create').onclick = function () { setView('create'); };
+
+  function setMode(m) {
+    mode = m;
+    document.getElementById('panel-video').classList.toggle('hidden', m !== 'video');
+    document.getElementById('panel-image').classList.toggle('hidden', m !== 'image');
+    document.getElementById('tab-vid').className = 'btn ' + (m === 'video' ? 'btn-primary' : 'btn-ghost');
+    document.getElementById('tab-img').className = 'btn ' + (m === 'image' ? 'btn-primary' : 'btn-ghost');
+  }
+  document.getElementById('tab-vid').onclick = function () { setMode('video'); };
+  document.getElementById('tab-img').onclick = function () { setMode('image'); };
+
+  var statusEl = document.getElementById('status');
+  var errEl = document.getElementById('err');
+  var outImg = document.getElementById('out-img');
+  var outVid = document.getElementById('out-vid');
   function setStatus(t) { statusEl.textContent = t || ''; }
   function setErr(t) { errEl.textContent = t || ''; }
 
-  function headers() {
-    return {
-      'Content-Type': 'application/json',
-      'X-Night-Age': '18',
-    };
-  }
-
   function renderTiers(kind, containerId, selected, onPick) {
-    const list = models[kind] || [];
-    const box = document.getElementById(containerId);
+    var list = models[kind] || [];
+    var box = document.getElementById(containerId);
     box.innerHTML = '';
     list.forEach(function (m) {
-      const b = document.createElement('button');
+      var b = document.createElement('button');
       b.type = 'button';
       b.className = 'tier' + (m.id === selected ? ' on' : '');
-      b.innerHTML = '<strong>' + (m.label_ru || m.id) + '</strong><small>' + (m.note_ru || '') + '</small><div class="price">' + (m.est_usd || '') + '</div>';
+      b.innerHTML = '<strong>' + (m.label_ru || m.id) + '</strong><small>' + (m.note_ru || '') +
+        '</small><div class="price">' + (m.est_usd || '') + '</div>';
       b.onclick = function () { onPick(m.id); renderTiers(kind, containerId, m.id, onPick); };
       box.appendChild(b);
     });
@@ -153,76 +369,163 @@
 
   async function loadModels() {
     try {
-      const r = await fetch(API + '/api/night/models');
-      const d = await r.json();
+      var r = await fetch(API + '/api/night/models');
+      var d = await r.json();
       models.image = d.image || [];
       models.video = d.video || [];
       renderTiers('image', 'img-models', imgModel, function (id) { imgModel = id; });
       renderTiers('video', 'vid-models', vidModel, function (id) { vidModel = id; });
     } catch (e) {
-      setErr('Не удалось загрузить модели: ' + e.message);
+      setErr('Модели: ' + e.message);
     }
   }
 
-  document.getElementById('tab-img').onclick = function () {
-    mode = 'image';
-    this.className = 'btn btn-primary';
-    document.getElementById('tab-vid').className = 'btn btn-ghost';
-    document.getElementById('panel-image').classList.remove('hidden');
-    document.getElementById('panel-video').classList.add('hidden');
+  async function refreshMe() {
+    try {
+      var r = await fetch(API + '/api/night/me', { headers: headers(false) });
+      if (r.status === 401) { clearAuth(); showScreens(); return false; }
+      var d = await r.json();
+      if (d && d.ok) {
+        auth.first_name = d.first_name || auth.first_name;
+        auth.stars_balance = d.stars;
+        saveAuth(auth);
+        document.getElementById('user-name').textContent =
+          (auth.first_name || 'User') + ' · ⭐ ' + (auth.stars_balance || 0);
+      }
+      return true;
+    } catch (_) { return true; }
+  }
+
+  async function loadGallery() {
+    var grid = document.getElementById('gallery-grid');
+    var st = document.getElementById('gal-status');
+    var er = document.getElementById('gal-err');
+    var empty = document.getElementById('gal-empty');
+    st.textContent = 'Загрузка…';
+    er.textContent = '';
+    grid.innerHTML = '';
+    empty.classList.add('hidden');
+    try {
+      var url = API + '/api/night/gallery' + (galMine ? '?mine=1' : '');
+      var r = await fetch(url, { headers: headers(false) });
+      var d = await r.json().catch(function () { return {}; });
+      if (r.status === 401 || d.needAuth) { clearAuth(); showScreens(); return; }
+      if (r.status === 403 || d.needAge) { ageOk = false; try { localStorage.removeItem(AGE_KEY); } catch(_){} showScreens(); return; }
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      var items = d.items || [];
+      st.textContent = items.length ? (items.length + ' роликов') : '';
+      if (!items.length) {
+        empty.classList.remove('hidden');
+        empty.textContent = galMine
+          ? 'У тебя пока нет роликов. Перейди во вкладку «Создать».'
+          : 'Лента пуста. Создай видео и включи «Опубликовать в ленту».';
+        return;
+      }
+      items.forEach(function (it) {
+        var card = document.createElement('div');
+        card.className = 'g-card';
+        var v = document.createElement('video');
+        v.muted = true; v.playsInline = true; v.preload = 'metadata';
+        v.src = it.url;
+        v.onmouseenter = function () { try { v.play(); } catch(_){} };
+        v.onmouseleave = function () { try { v.pause(); v.currentTime = 0; } catch(_){} };
+        var meta = document.createElement('div');
+        meta.className = 'meta';
+        meta.textContent = it.prompt || 'без промпта';
+        card.appendChild(v);
+        card.appendChild(meta);
+        card.onclick = function () { openLb(it.url); };
+        grid.appendChild(card);
+      });
+    } catch (e) {
+      st.textContent = '';
+      er.textContent = e.message || String(e);
+    }
+  }
+
+  document.getElementById('gal-public').onclick = function () {
+    galMine = false;
+    this.className = 'btn btn-sm btn-primary';
+    document.getElementById('gal-mine').className = 'btn btn-sm btn-ghost';
+    loadGallery();
   };
-  document.getElementById('tab-vid').onclick = function () {
-    mode = 'video';
-    this.className = 'btn btn-primary';
-    document.getElementById('tab-img').className = 'btn btn-ghost';
-    document.getElementById('panel-video').classList.remove('hidden');
-    document.getElementById('panel-image').classList.add('hidden');
+  document.getElementById('gal-mine').onclick = function () {
+    galMine = true;
+    this.className = 'btn btn-sm btn-primary';
+    document.getElementById('gal-public').className = 'btn btn-sm btn-ghost';
+    loadGallery();
+  };
+  document.getElementById('gal-refresh').onclick = function () { loadGallery(); };
+
+  function openLb(url) {
+    var lb = document.getElementById('lightbox');
+    var v = document.getElementById('lb-video');
+    v.src = url;
+    lb.classList.remove('hidden');
+  }
+  document.getElementById('lb-close').onclick = function () {
+    var lb = document.getElementById('lightbox');
+    var v = document.getElementById('lb-video');
+    v.pause(); v.removeAttribute('src'); v.load();
+    lb.classList.add('hidden');
   };
 
-  const drop = document.getElementById('drop');
-  const file = document.getElementById('file');
+  // drop zone
+  var drop = document.getElementById('drop');
+  var file = document.getElementById('file');
   drop.onclick = function () { file.click(); };
+  drop.ondragover = function (e) { e.preventDefault(); drop.style.borderColor = '#a78bfa'; };
+  drop.ondragleave = function () { drop.style.borderColor = ''; };
+  drop.ondrop = function (e) {
+    e.preventDefault(); drop.style.borderColor = '';
+    var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+    if (f) readFile(f);
+  };
   file.onchange = function () {
-    const f = file.files && file.files[0];
-    if (!f) return;
-    const reader = new FileReader();
+    var f = file.files && file.files[0];
+    if (f) readFile(f);
+  };
+  function readFile(f) {
+    if (!f.type || f.type.indexOf('image/') !== 0) { setErr('Нужен файл изображения'); return; }
+    var reader = new FileReader();
     reader.onload = function () {
       refDataUrl = reader.result;
-      const img = document.getElementById('ref-preview');
+      var img = document.getElementById('ref-preview');
       img.src = refDataUrl;
       img.classList.remove('hidden');
     };
     reader.readAsDataURL(f);
-  };
+  }
 
   async function poll(jobId) {
-    for (let i = 0; i < 120; i++) {
+    for (var i = 0; i < 180; i++) {
       await new Promise(function (r) { setTimeout(r, 2500); });
-      const r = await fetch(API + '/api/night/status?jobId=' + encodeURIComponent(jobId));
-      const d = await r.json().catch(function () { return {}; });
+      var r = await fetch(API + '/api/night/status?jobId=' + encodeURIComponent(jobId));
+      var d = await r.json().catch(function () { return {}; });
       if (d.status === 'completed' || d.status === 'done') return d;
       if (d.status === 'error') throw new Error(d.error || 'generation failed');
-      setStatus('В очереди / рендер… ' + (d.progress ? Math.round(d.progress) + '%' : ''));
+      setStatus('В очереди / рендер… ' + (d.progress ? Math.round(d.progress) + '%' : (i + 1)));
     }
     throw new Error('timeout');
   }
 
   document.getElementById('btn-img').onclick = async function () {
     setErr(''); outImg.classList.add('hidden'); outVid.classList.add('hidden');
-    const prompt = document.getElementById('img-prompt').value.trim();
+    var prompt = document.getElementById('img-prompt').value.trim();
     if (prompt.length < 3) return setErr('Введите промпт');
     this.disabled = true;
-    setStatus('Отправляю… модель ' + imgModel);
+    setStatus('Отправляю… ' + imgModel);
     try {
-      const r = await fetch(API + '/api/night/generate-image', {
-        method: 'POST', headers: headers(),
-        body: JSON.stringify({ prompt: prompt, model: imgModel }),
+      var r = await fetch(API + '/api/night/generate-image', {
+        method: 'POST', headers: headers(true),
+        body: JSON.stringify({ prompt: prompt, model: imgModel, age18: true }),
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || r.status);
-      setStatus('Job ' + d.jobId + ' · ~' + (d.est_usd || ''));
-      const done = await poll(d.jobId);
-      const url = done.result || done.url;
+      var d = await r.json();
+      if (r.status === 401 || d.needAuth) { clearAuth(); showScreens(); return; }
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      setStatus('Job ' + d.jobId + ' · ' + (d.est_usd || ''));
+      var done = await poll(d.jobId);
+      var url = done.result || done.url;
       outImg.src = url;
       outImg.classList.remove('hidden');
       setStatus('Готово · ' + imgModel);
@@ -237,22 +540,28 @@
   document.getElementById('btn-vid').onclick = async function () {
     setErr(''); outImg.classList.add('hidden'); outVid.classList.add('hidden');
     if (!refDataUrl) return setErr('Загрузите референс-фото');
-    const prompt = document.getElementById('vid-prompt').value.trim() || 'gentle camera motion';
+    var prompt = document.getElementById('vid-prompt').value.trim();
+    if (prompt.length < 3) return setErr('Введите промпт (описание сцены / движения)');
+    var publish = !!document.getElementById('vid-publish').checked;
     this.disabled = true;
-    setStatus('Отправляю видео… модель ' + vidModel + ' (может занять 1–5 мин)');
+    setStatus('Отправляю видео… ' + vidModel + ' (1–5 мин)');
     try {
-      const r = await fetch(API + '/api/night/generate-video', {
-        method: 'POST', headers: headers(),
-        body: JSON.stringify({ prompt: prompt, model: vidModel, image: refDataUrl }),
+      var r = await fetch(API + '/api/night/generate-video', {
+        method: 'POST', headers: headers(true),
+        body: JSON.stringify({
+          prompt: prompt, model: vidModel, image: refDataUrl,
+          publish: publish, age18: true,
+        }),
       });
-      const d = await r.json();
-      if (!r.ok) throw new Error(d.error || r.status);
-      setStatus('Job ' + d.jobId + ' · ' + (d.est_usd || '') + ' · ждём fal/Wan…');
-      const done = await poll(d.jobId);
-      const url = done.videoUrl || done.result || done.url;
+      var d = await r.json();
+      if (r.status === 401 || d.needAuth) { clearAuth(); showScreens(); return; }
+      if (!r.ok) throw new Error(d.error || ('HTTP ' + r.status));
+      setStatus('Job ' + d.jobId + ' · ' + (d.est_usd || '') + ' · fal/Wan…');
+      var done = await poll(d.jobId);
+      var url = done.videoUrl || done.result || done.url;
       outVid.src = url;
       outVid.classList.remove('hidden');
-      setStatus('Готово · ' + vidModel);
+      setStatus('Готово · ' + vidModel + (publish ? ' · в ленте' : ' · только у тебя'));
     } catch (e) {
       setErr(e.message || String(e));
       setStatus('');
@@ -261,7 +570,13 @@
     }
   };
 
-  loadModels();
+  async function bootApp() {
+    await refreshMe();
+    await loadModels();
+    setView('gallery');
+  }
+
+  if (ageOk && auth) bootApp();
 })();
   </script>
 </body>
