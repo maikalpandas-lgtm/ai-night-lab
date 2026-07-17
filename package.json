@@ -1,0 +1,10 @@
+{
+  "name": "ai-night-lab",
+  "version": "0.1.0",
+  "private": true,
+  "description": "NightLab — 18+ AI video studio landing (subdomain of ai-super-app.ru)",
+  "scripts": {
+    "start": "npx --yes serve public -l 3099",
+    "deploy:hint": "echo 'rsync public/ to server + nginx night.ai-super-app.ru'"
+  }
+}
