@@ -166,14 +166,28 @@
         </div>
 
         <div id="panel-video" class="panel">
-          <h2>Модель видео</h2>
+          <h2>Как создать</h2>
+          <div class="subtabs" style="margin-bottom:14px">
+            <button type="button" class="btn btn-sm btn-primary" id="vmode-t2v">📝 Только промпт</button>
+            <button type="button" class="btn btn-sm btn-ghost" id="vmode-i2v">📷 С референс-фото</button>
+          </div>
+          <h2>Модель</h2>
           <div class="row" id="vid-models"></div>
-          <h2>Референс-фото</h2>
-          <div class="drop" id="drop">Нажми или перетащи JPG/PNG (лицо / сцена)</div>
-          <input type="file" id="file" accept="image/*" class="hidden" />
-          <img id="ref-preview" class="preview hidden" alt="ref" style="margin-top:12px" />
-          <h2 style="margin-top:14px">Промпт — движение / сцена</h2>
-          <textarea id="vid-prompt" rows="4" placeholder="Опиши сцену и движение… adult-промпты можно. Пример: slow camera push-in, soft bedroom light, sensual pose, natural body motion"></textarea>
+          <div id="ref-block">
+            <h2>Референс-фото</h2>
+            <div class="drop" id="drop">Нажми или перетащи JPG/PNG (лицо / сцена)</div>
+            <input type="file" id="file" accept="image/*" class="hidden" />
+            <img id="ref-preview" class="preview hidden" alt="ref" style="margin-top:12px" />
+          </div>
+          <div id="aspect-block" class="hidden">
+            <h2>Формат</h2>
+            <div class="row">
+              <button type="button" class="tier on" id="aspect-916" data-ar="9:16"><strong>9:16</strong><small>вертикаль</small></button>
+              <button type="button" class="tier" id="aspect-169" data-ar="16:9"><strong>16:9</strong><small>горизонталь</small></button>
+            </div>
+          </div>
+          <h2 style="margin-top:14px">Промпт — сцена / движение</h2>
+          <textarea id="vid-prompt" rows="4" placeholder="Опиши сцену… adult-промпты можно. Без фото: полный кадр и действие. С референсом: как должна двигаться сцена."></textarea>
           <label class="check">
             <input type="checkbox" id="vid-publish" />
             <span>Опубликовать в общую ленту (после генерации). Иначе только «Мои».</span>
@@ -181,7 +195,7 @@
           <p class="mod-rules">
             ✅ 18+ / adult NSFW — ок · ❌ дети, возраст &lt;18, teen · ❌ насилие, gore, non-con
           </p>
-          <p class="hint">Budget = Wan 480p (дешевле). Standard = Wan 720p. fal safety иногда всё равно режет кадры.</p>
+          <p class="hint" id="vid-hint">Только промпт = Wan T2V (~$0.20 / 480p). С референсом = Wan i2v (дешевле по GPU).</p>
           <button type="button" class="btn btn-primary" id="btn-vid" style="margin-top:12px;width:100%">Сгенерировать видео</button>
         </div>
 
@@ -230,9 +244,11 @@
   var mode = 'video';
   var galMine = false;
   var imgModel = 'budget';
-  var vidModel = 'budget';
+  var vidModel = 't2v_budget';
+  var videoMode = 't2v'; // t2v | i2v
+  var aspectRatio = '9:16';
   var refDataUrl = null;
-  var models = { image: [], video: [] };
+  var models = { image: [], video: [], video_i2v: [], video_t2v: [] };
 
   function loadAuth() {
     try {
@@ -367,18 +383,59 @@
     });
   }
 
+  function applyVideoModeUI() {
+    var isT2v = videoMode === 't2v';
+    document.getElementById('ref-block').classList.toggle('hidden', isT2v);
+    document.getElementById('aspect-block').classList.toggle('hidden', !isT2v);
+    document.getElementById('vmode-t2v').className = 'btn btn-sm ' + (isT2v ? 'btn-primary' : 'btn-ghost');
+    document.getElementById('vmode-i2v').className = 'btn btn-sm ' + (!isT2v ? 'btn-primary' : 'btn-ghost');
+    document.getElementById('vid-hint').textContent = isT2v
+      ? 'Только промпт = Wan T2V · ~$0.20 (480p) / ~$0.40 (720p). Референс не нужен.'
+      : 'С референсом = Wan i2v · 480p дешевле, 720p чётче. Загрузи фото.';
+    var list = isT2v ? (models.video_t2v || []) : (models.video_i2v || []);
+    if (!list.length) list = (models.video || []).filter(function (m) {
+      return isT2v ? !m.needs_image : m.needs_image;
+    });
+    models._vidActive = list;
+    if (!list.some(function (m) { return m.id === vidModel; })) {
+      vidModel = list[0] ? list[0].id : (isT2v ? 't2v_budget' : 'budget');
+    }
+    renderTiers('_vidActive', 'vid-models', vidModel, function (id) { vidModel = id; });
+  }
+
   async function loadModels() {
     try {
       var r = await fetch(API + '/api/night/models');
       var d = await r.json();
       models.image = d.image || [];
       models.video = d.video || [];
+      models.video_i2v = d.video_i2v || (d.video || []).filter(function (m) { return m.needs_image; });
+      models.video_t2v = d.video_t2v || (d.video || []).filter(function (m) { return !m.needs_image; });
       renderTiers('image', 'img-models', imgModel, function (id) { imgModel = id; });
-      renderTiers('video', 'vid-models', vidModel, function (id) { vidModel = id; });
+      applyVideoModeUI();
     } catch (e) {
       setErr('Модели: ' + e.message);
     }
   }
+
+  document.getElementById('vmode-t2v').onclick = function () {
+    videoMode = 't2v';
+    applyVideoModeUI();
+  };
+  document.getElementById('vmode-i2v').onclick = function () {
+    videoMode = 'i2v';
+    applyVideoModeUI();
+  };
+  document.getElementById('aspect-916').onclick = function () {
+    aspectRatio = '9:16';
+    this.className = 'tier on';
+    document.getElementById('aspect-169').className = 'tier';
+  };
+  document.getElementById('aspect-169').onclick = function () {
+    aspectRatio = '16:9';
+    this.className = 'tier on';
+    document.getElementById('aspect-916').className = 'tier';
+  };
 
   async function refreshMe() {
     try {
@@ -539,19 +596,26 @@
 
   document.getElementById('btn-vid').onclick = async function () {
     setErr(''); outImg.classList.add('hidden'); outVid.classList.add('hidden');
-    if (!refDataUrl) return setErr('Загрузите референс-фото');
+    var isT2v = videoMode === 't2v';
+    if (!isT2v && !refDataUrl) return setErr('Загрузите референс-фото (или переключись на «Только промпт»)');
     var prompt = document.getElementById('vid-prompt').value.trim();
     if (prompt.length < 3) return setErr('Введите промпт (описание сцены / движения)');
     var publish = !!document.getElementById('vid-publish').checked;
     this.disabled = true;
-    setStatus('Отправляю видео… ' + vidModel + ' (1–5 мин)');
+    setStatus('Отправляю видео… ' + vidModel + (isT2v ? ' · text→video' : ' · image→video') + ' (1–5 мин)');
     try {
+      var body = {
+        prompt: prompt,
+        model: vidModel,
+        mode: isT2v ? 't2v' : 'i2v',
+        publish: publish,
+        age18: true,
+        aspect_ratio: aspectRatio,
+      };
+      if (!isT2v && refDataUrl) body.image = refDataUrl;
       var r = await fetch(API + '/api/night/generate-video', {
         method: 'POST', headers: headers(true),
-        body: JSON.stringify({
-          prompt: prompt, model: vidModel, image: refDataUrl,
-          publish: publish, age18: true,
-        }),
+        body: JSON.stringify(body),
       });
       var d = await r.json();
       if (r.status === 401 || d.needAuth) { clearAuth(); showScreens(); return; }
@@ -561,7 +625,7 @@
       var url = done.videoUrl || done.result || done.url;
       outVid.src = url;
       outVid.classList.remove('hidden');
-      setStatus('Готово · ' + vidModel + (publish ? ' · в ленте' : ' · только у тебя'));
+      setStatus('Готово · ' + (d.model || vidModel) + (publish ? ' · в ленте' : ' · только у тебя'));
     } catch (e) {
       setErr(e.message || String(e));
       setStatus('');
